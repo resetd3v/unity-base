@@ -131,7 +131,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="config.cs" />
-    <Compile Include="features\commands\module.cs" />
+    <Compile Include="features\commands\Command.cs" />
     <Compile Include="features\modules\Category.cs" />
     <Compile Include="features\modules\impl\combat\aim.cs" />
     <Compile Include="features\modules\impl\exploit\aidsitems.cs" />
