@@ -7,11 +7,8 @@ using UnityEngine.SceneManagement;
 using GameObjectExt = FluffyUnderware.DevTools.Extensions.GameObjectExt;
 
 // <rotate=45><size="50"><color=#FF69B4><alpha=#55>meow
-namespace plugin.features.impl.render;
-public class esp : Module
-{
-    public esp() : base("Esp", "Render", "", true) {}
-
+namespace plugin.features.modules.impl.render;
+public class ESP() : Module("Esp", Category.RENDER, "", KeyCode.K, true) {
     public static Camera fpsCam;
     
     // private PlayerValues self;
@@ -140,7 +137,7 @@ public class esp : Module
     private List<ItemSpawner> GetSpawners() => new List<ItemSpawner>(FindObjectsOfType<ItemSpawner>()).Where(spawner => spawner.itemToSpawn).ToList();
     private List<ItemBehaviour> GetItems() => new List<ItemBehaviour>(FindObjectsOfType<ItemBehaviour>()).Where(item => item.canTake).ToList();
 
-    private Camera GetCamera() => Settings.Instance.localPlayer?.playerCamera;
+    private Camera GetCamera() => Settings.Instance?.localPlayer?.playerCamera;
 
     // private Camera GetCamera() =>
     //     (new List<FirstPersonController>(FindObjectsOfType<FirstPersonController>())
@@ -152,4 +149,5 @@ public class esp : Module
     //         .Where(player => player && player.IsClient && player.IsOwner).ToArray();
     //     return (fpsCams.Length != 0) ? fpsCams.First().playerCamera : null;
     // }
+
 }

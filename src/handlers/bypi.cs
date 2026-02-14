@@ -5,15 +5,14 @@ using ComputerysModdingUtilities;
 using FishNet.Connection;
 using FishNet.Object;
 using HarmonyLib;
+using plugin.features.modules;
 using Steamworks;
 using UnityEngine;
+using Module = plugin.features.modules.Module;
 using UnityEngine.SceneManagement;
 
-namespace plugin.features.impl;
-public class Bypi : Module
-{
-    public Bypi() : base("Bypi", "AutoStart", "", true) {}
-
+namespace plugin.handlers;
+public class Bypi() : Module("Bypi", Category.AUTOSTART, "", true) {
     #region
     public static GameObject maow = new GameObject("bruh");
     #endregion
@@ -31,7 +30,7 @@ public class Bypi : Module
     public override void OnStart()
     {
         #region
-        DontDestroyOnLoad(maow);
+        Object.DontDestroyOnLoad(maow);
         // maow.AddComponent<PlayerTracker>();
         #endregion
 
@@ -69,7 +68,7 @@ public class Bypi : Module
     {
         public static void Postfix(ref List<Assembly> __result)
         {
-            __result =  new List<Assembly>();
+            __result = new List<Assembly>();
             Utils.Log.LogInfo($"bypi: {__result.Count}");
             //eturn true;
         }

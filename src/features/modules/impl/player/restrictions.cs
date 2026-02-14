@@ -7,14 +7,17 @@ using Steamworks;
 using TMPro;
 using UnityEngine;
 
-namespace plugin.features.impl.player;
-public class Restrictions : Module
-{
-    public Restrictions() : base("Restrictions", "Player", "Removes \"Restrictions\" the player has", true) {}
-
+namespace plugin.features.modules.impl.player;
+public class Restrictions()
+    : Module("Restrictions", Category.PLAYER, "Removes \"Restrictions\" the player has", KeyCode.Question, true) {
     // prob better way
     private static bool hooksEnabled;
-    
+
+    public override void OnStart()
+    {
+        if (moduleEnabled) OnEnable();
+    }
+
     public override void OnEnable()
     {
         // ClientInstance instance = ClientInstance.Instance;
@@ -31,12 +34,14 @@ public class Restrictions : Module
 
     public override void OnUpdate()
     {
+        // prob not needed
+        hooksEnabled = moduleEnabled;
         if (FirstPersonController.instance)
         {
             MethodInfo dm = FirstPersonController.instance.GetType().GetMethod("AboubiPlayServer",
                 BindingFlags.NonPublic | BindingFlags.Instance);
             if (dm == null) return;
-            // dm.Invoke(FirstPersonController.instance, [5]);
+            // dm.Invoke(FirstPersonController.instance, [2]);
         }
         // FirstPersonController.instance?.maxWallJumps = Int32.MaxValue;
     }
@@ -50,7 +55,20 @@ public class Restrictions : Module
             if (!hooksEnabled) return;
 
             __result = 10;
-            Utils.Log.LogInfo($"players: {__result}");
+            // Utils.Log.LogInfo($"players: {__result}");
+            //eturn true;
+        }
+    }
+    
+    [HarmonyPatch(typeof(SteamLobby), "OnLobbyEntered")]
+    public class LobbyPatch
+    {
+        public static void Prefix(ref LobbyEnter_t callback)
+        {
+            if (!hooksEnabled) return;
+            
+            Utils.Log.LogInfo($"lobby -> {callback.m_ulSteamIDLobby} | {callback}");
+            // callback.m_EChatRoomEnterResponse = EChatRoomEnterResponse.k_EChatRoomEnterResponseSuccess;
             //eturn true;
         }
     }
@@ -74,10 +92,34 @@ public class Restrictions : Module
     {
         private static bool Prefix()
         {
-            if (!hooksEnabled) return false;
+            if (!hooksEnabled) return true;
             Utils.Log.LogInfo($"antiban method. $$$");
-            return true;
+            return false;
             //eturn true;
+        }
+    }
+    
+    [HarmonyPatch(typeof(ClientInstance), nameof(ClientInstance.KickSelf))]
+    public class AntiBanPacket2
+    {
+        private static bool Prefix()
+        {
+            if (!hooksEnabled) return true;
+            Utils.Log.LogInfo($"antiban2 method. $$$");
+            return false;
+            //eturn true;
+        }
+    }
+    
+    [HarmonyPatch(typeof(SteamMatchmaking), nameof(SteamMatchmaking.GetLobbyData))]
+    public class AntiBanPacket3
+    {
+        private static void Postfix(CSteamID steamIDLobby, string pchKey, ref string __result)
+        {
+            if (!hooksEnabled || pchKey != SteamUser.GetSteamID().ToString()) return;
+            Utils.Log.LogInfo($"retard antiban method. $$$");
+            Utils.Log.LogInfo($"lobby - {steamIDLobby} - {__result}");
+            __result = "";
         }
     }
     
@@ -92,14 +134,14 @@ public class Restrictions : Module
                 BindingFlags.NonPublic | BindingFlags.Instance);
             if (fi != null)
             {
-                // fi.SetValue(__instance, float.MaxValue);
+                fi.SetValue(__instance, float.MaxValue);
             }
             
             FieldInfo fi2 = __instance.GetType().GetField("slideResetTimer",
                 BindingFlags.NonPublic | BindingFlags.Instance);
             if (fi2 != null)
             {
-               // fi2.SetValue(__instance, float.MaxValue);
+               fi2.SetValue(__instance, float.MaxValue);
             }
         }
     }

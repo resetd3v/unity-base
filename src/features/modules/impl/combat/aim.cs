@@ -10,11 +10,8 @@ using System.Threading.Tasks;
 using UnityEngine;
 using static UnityEngine.GraphicsBuffer;
 
-namespace plugin.features.impl.combat;
-public class Aim : Module
-{
-    public Aim() : base("Aids items", "Exploit", "", true) {}
-    
+namespace plugin.features.modules.impl.combat;
+public class Aim() : Module("Aimbot", Category.COMBAT, "", KeyCode.K, true) {
     // trol
     [DllImport("user32.dll")]
     static extern void mouse_event(int dwFlags, int dx, int dy, int dwData, int dwExtraInfo);
@@ -166,13 +163,13 @@ public class Aim : Module
     // raycastHit2.transform.root.TryGetComponent<PlayerHealth>(out this.enemyHealth) dmg indicators
     private bool VisibleCheck(Vector3 startPos, Vector3 targetPos)
     {
-        // return true;
+        return true;
         // Debug.DrawRay(startPos, new Vector3(targetPos.x, 0f, targetPos.z), Color.red, 1f);
-        return Physics.Raycast(startPos, targetPos, out RaycastHit hit, float.PositiveInfinity, layerMask) &&
-               (hit.transform.root.CompareTag("Player")
-                   ? hit.transform.root.TryGetComponent<PlayerHealth>(out PlayerHealth ph) ? 1 : 0
-                   : hit.transform.GetComponentInParent<PlayerHealth>() ? 1 : 0
-               ) != 0;
+        // return Physics.Raycast(startPos, targetPos + new Vector3(5, 5, 5), out RaycastHit hit, float.PositiveInfinity, layerMask) &&
+        //        (hit.transform.root.CompareTag("Player")
+        //            ? hit.transform.root.TryGetComponent<PlayerHealth>(out PlayerHealth ph) ? 1 : 0
+        //            : hit.transform.GetComponentInParent<PlayerHealth>() ? 1 : 0
+        //        ) != 0;
         // return Physics.Raycast(startPos, targetPos, out hit, float.PositiveInfinity, layerMask);
         //return Physics.Raycast(startPos, targetPos, 9999f);
     }

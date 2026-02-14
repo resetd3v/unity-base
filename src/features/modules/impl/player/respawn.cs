@@ -3,11 +3,8 @@ using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 
-namespace plugin.features.impl.player;
-public class Respawn : Module
-{
-    public Respawn() : base("Respawn", "Player", "", KeyCode.Y) {}
-
+namespace plugin.features.modules.impl.player;
+public class Respawn() : Module("Respawn", Category.PLAYER, "", KeyCode.Y) {
     // yayyyyy more static abuse
     private static ClientInstance client;
     public override void OnEnable()
@@ -21,7 +18,7 @@ public class Respawn : Module
         
         client.PlayerSpawner?.TryRespawn();
         // StartCoroutine(WaitExec());
-        // client.PlayerSpawner?.SetPlayerMove(true);
+        client.PlayerSpawner?.SetPlayerMove(true);
         Toggle();
     }
 
