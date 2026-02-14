@@ -5,7 +5,7 @@ using System.Threading;
 using BepInEx;
 using BepInEx.Logging;
 using BepInEx.Unity.Mono;
-using plugin.features.impl;
+using plugin.features.modules.impl;
 using HarmonyLib;
 using plugin.handlers;
 using UnityEngine;
@@ -15,27 +15,8 @@ using UnityEngine.Playables;
 
 namespace plugin;
 
-// uncomment for il2cpp
-//[BepInPlugin(GUID, MODNAME, VERSION)]
-/*public class Plugin : BaseUnityPlugin
-{
-    public const string
-        MODNAME = "plugin",
-        AUTHOR = "reset",
-        GUID = "wtf." + AUTHOR + "." + MODNAME,
-        VERSION = "1.0.0";
-    public void Awake()
-    {
-        Logger.LogMessage("meow");
-        Utils.Log = Logger;
-        Meow.Log = Logger;
-        Meow.Initialize(this);
-    }
-}*/
-
-// \/ comment out for il2cpp \/
 [BepInPlugin(GUID, MODNAME, VERSION)]
-public class Meow : BaseUnityPlugin //MonoBehaviour <- switch for il2cpp
+public class Plugin : BaseUnityPlugin
 {
     public const string
         MODNAME = "strapped",
@@ -43,39 +24,49 @@ public class Meow : BaseUnityPlugin //MonoBehaviour <- switch for il2cpp
         GUID = "wtf." + AUTHOR + "." + MODNAME,
         VERSION = "1.0.0";
     
+    public void Awake()
+    {
+        Logger.LogMessage("Plugin Init");
+        
+        Utils.Log = Logger;
+        Strapped.Log = Logger;
+        Strapped.pluginGO = gameObject;
+        
+        Strapped.Initialize(this);
+    }
+}
+
+public class Strapped : MonoBehaviour
+{
     public static ManualLogSource Log = null!;
     public static GameObject pluginGO;
-    public static Meow pluginComp;
-
-    public Config config = new Config();
-    public Utils utils = new Utils();
+    public static Strapped pluginComp;
 
     public Communication com;
 
-    public static Harmony Harmony = new(GUID);
+    public static Harmony Harmony = new(Plugin.GUID);
 
     public bool toggled = true;
     public bool lastToggle = true;
     public bool lastDumpToggle = true;
 
-    // uncomment for il2cpp
-    /*public static void Initialize(Plugin plugin)
+    public static void Initialize(Plugin plugin)
     {
-        //pluginComp = plugin.AddComponent<Meow>();
+        pluginComp = pluginGO.AddComponent<Strapped>();
         pluginComp.hideFlags = HideFlags.HideAndDontSave;
         DontDestroyOnLoad(pluginComp.gameObject);
         pluginGO = pluginComp.gameObject;
-    }*/
+        Log.LogMessage($"Plugin Component Init ${pluginComp}");
+    }
 
     // before anything is init
     private void Awake()
     {
-        Logger.LogMessage("✦ -- MOD LOADED WOW!!!!!!!!!!!!!! -- ✦");
+        Log.LogMessage("✦ -- MOD LOADED WOW!!!!!!!!!!!!!! -- ✦");
         //harmony shit
         //var harmony = new Harmony(GUID);
         
-        Utils.Log = Logger;
-        Log = Logger;
+        
         
         //pluginComp = this.gameObject.AddComponent<Meow>();
         hideFlags = HideFlags.HideAndDontSave;
@@ -91,7 +82,7 @@ public class Meow : BaseUnityPlugin //MonoBehaviour <- switch for il2cpp
     // called after objects are init
     private void Start()
     {
-        Logger.LogMessage("moment meow");
+        Log.LogMessage("moment meow");
         Harmony.PatchAll();
         
         //com = pluginGO.AddComponent<Communication>();
@@ -127,8 +118,8 @@ public class Meow : BaseUnityPlugin //MonoBehaviour <- switch for il2cpp
             }
         }*/
         
-        ModuleManager.Init();
-        ModuleManager.OnStart();
+        Registry.Init();
+        Registry.OnStart();
         //foreach(Inject module in ModuleManager.modules.Where(module => module.name == "Inject")) DontDestroyOnLoad(module.atmoGO);
     }
 
@@ -136,16 +127,17 @@ public class Meow : BaseUnityPlugin //MonoBehaviour <- switch for il2cpp
     private void Update()
     {
         UpdateInput();
-        ModuleManager.OnUpdate();
+        Events.Post<Events.OnUpdate>();
+        // Registry.OnUpdate();
     }
 
     private void OnGUI()
     {
-        ModuleManager.OnRender();
+        Registry.OnRender();
     }
 
     private void UpdateInput()
     {
-        ModuleManager.OnInput();
+        Registry.OnInput();
     }
 }

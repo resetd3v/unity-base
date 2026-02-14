@@ -4,36 +4,65 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using BepInEx.Unity.Mono;
+using plugin.features.commands;
+using plugin.handlers;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
+using Module = plugin.features.modules.Module;
 
 #endregion
 
-namespace plugin.features.impl;
-public static class ModuleManager
+namespace plugin.handlers;
+
+public static class Registry
 {
-    public static List<Module> modules = new List<Module>();
+    public static List<Module> modules = new();
+    public static List<Command> commands = new();
+    public static List<Module> eventTargets = new();
 
     public static void Init()
     {
-        RegisterModules();
-        Utils.Log.LogInfo($"registered {modules.Count} modules");
+        Register();
+        Utils.Log.LogInfo($"registered: {modules.Count} modules | {commands.Count} cmds");
     }
     
-    private static void RegisterModules()
+    private static void Register()
     {
-        Type[] moduleTypes = FindModules();
-        // modules.AddRange(moduleTypes.Select(Activator.CreateInstance));
-        modules.AddRange(moduleTypes.Select(type => (Module)Activator.CreateInstance(type)));
+        modules.AddRange(GetType<Module>().Select(type => (Module)Activator.CreateInstance(type)));
+        commands.AddRange(GetType<Command>().Select(type => (Command)Activator.CreateInstance(type)));
+        eventTargets.AddRange(modules.Where(module => module.moduleEnabled).Select(RegisterEvent));
     }
 
     // notes to remember after smoke break
     // reflection to find module files | maybe copy and use harmonypatch annotiation? make module info annotation
-    public static Type[] FindModules()
+    public static Type[] GetType<T>()
     {
         Assembly thisAssembly = Assembly.GetExecutingAssembly();
-        return thisAssembly.GetTypes().Where(type => type.BaseType == typeof(Module)).ToArray();
+        return thisAssembly.GetTypes().Where(type => type.BaseType == typeof(T)).ToArray();
+    }
+    
+    public static Module RegisterEvent(Module target)
+    {
+        if (eventTargets.Contains(target)) return target;
+        
+        typeof(Events)
+                .GetEvents().ForEachParallel(eventTarget => eventTarget.GetAddMethod().Invoke(null, [target.OnUpdate]));
+        
+        eventTargets.Add(target);
+        return target;
+    }
+    
+    public static Module UnregisterEvent(Module target)
+    {
+        if (!eventTargets.Contains(target)) return target;
+        
+        typeof(Events)
+            .GetEvents().ForEachParallel(eventTarget => eventTarget.GetRemoveMethod().Invoke(null, [target.OnUpdate]));
+        
+        eventTargets.Remove(target);
+        return target;
     }
     
     
