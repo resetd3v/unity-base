@@ -15,27 +15,25 @@ public class Restrictions()
 
     public override void OnStart()
     {
-        if (moduleEnabled) OnEnable();
+        if (enabled) OnEnable();
     }
 
     public override void OnEnable()
     {
-        // ClientInstance instance = ClientInstance.Instance;
-        // if (!instance) return;
         hooksEnabled = true;
-        Utils.Log.LogInfo("restrictions enabled");
+        Logger.Info("restrictions enabled");
     }
 
     public override void OnDisable()
     {
         hooksEnabled = false;
-        Utils.Log.LogInfo("restrictions disabled");
+        Logger.Info("restrictions disabled");
     }
 
     public override void OnUpdate()
     {
         // prob not needed
-        hooksEnabled = moduleEnabled;
+        hooksEnabled = enabled;
         if (FirstPersonController.instance)
         {
             MethodInfo dm = FirstPersonController.instance.GetType().GetMethod("AboubiPlayServer",
@@ -55,7 +53,7 @@ public class Restrictions()
             if (!hooksEnabled) return;
 
             __result = 10;
-            // Utils.Log.LogInfo($"players: {__result}");
+            // Logger.Info($"players: {__result}");
             //eturn true;
         }
     }
@@ -67,7 +65,7 @@ public class Restrictions()
         {
             if (!hooksEnabled) return;
             
-            Utils.Log.LogInfo($"lobby -> {callback.m_ulSteamIDLobby} | {callback}");
+            Logger.Info($"lobby -> {callback.m_ulSteamIDLobby} | {callback}");
             // callback.m_EChatRoomEnterResponse = EChatRoomEnterResponse.k_EChatRoomEnterResponseSuccess;
             //eturn true;
         }
@@ -82,7 +80,7 @@ public class Restrictions()
 
             // cMaxMembers = -1;
             cMaxMembers = 10;
-            Utils.Log.LogInfo($"players2: {cMaxMembers}");
+            Logger.Info($"players2: {cMaxMembers}");
             //eturn true;
         }
     }
@@ -93,7 +91,7 @@ public class Restrictions()
         private static bool Prefix()
         {
             if (!hooksEnabled) return true;
-            Utils.Log.LogInfo($"antiban method. $$$");
+            Logger.Info($"antiban method. $$$");
             return false;
             //eturn true;
         }
@@ -105,7 +103,7 @@ public class Restrictions()
         private static bool Prefix()
         {
             if (!hooksEnabled) return true;
-            Utils.Log.LogInfo($"antiban2 method. $$$");
+            Logger.Info($"antiban2 method. $$$");
             return false;
             //eturn true;
         }
@@ -117,8 +115,8 @@ public class Restrictions()
         private static void Postfix(CSteamID steamIDLobby, string pchKey, ref string __result)
         {
             if (!hooksEnabled || pchKey != SteamUser.GetSteamID().ToString()) return;
-            Utils.Log.LogInfo($"retard antiban method. $$$");
-            Utils.Log.LogInfo($"lobby - {steamIDLobby} - {__result}");
+            Logger.Info($"retard antiban method. $$$");
+            Logger.Info($"lobby - {steamIDLobby} - {__result}");
             __result = "";
         }
     }
@@ -154,7 +152,7 @@ public class Restrictions()
     //         if (!hooksEnabled) return;
     //         __instance.maxWallJumps = int.MaxValue;
     //         __instance.wallJumpFactor = 2f;
-    //         // Utils.Log.LogInfo($"wj method. $$$");
+    //         // Logger.Info($"wj method. $$$");
     //     }
     // }
     
@@ -166,7 +164,7 @@ public class Restrictions()
             if (!hooksEnabled) return;
             __instance.maxWallJumps = int.MaxValue;
             __instance.wallJumpFactor = 5f;
-            // Utils.Log.LogInfo($"wj method. $$$");
+            // Logger.Info($"wj method. $$$");
         }
     }
     
@@ -177,7 +175,7 @@ public class Restrictions()
     //     {
     //         if (!hooksEnabled) return;
     //         __instance.maxWallJumps = int.MaxValue;
-    //         // Utils.Log.LogInfo($"wj method. $$$");
+    //         // Logger.Info($"wj method. $$$");
     //     }
     // }
     
@@ -188,7 +186,7 @@ public class Restrictions()
     //     {
     //         if (!hooksEnabled) return;
     //         __result = int.MaxValue;
-    //         // Utils.Log.LogInfo($"wj method. $$$");
+    //         // Logger.Info($"wj method. $$$");
     //     }
     // }
 }

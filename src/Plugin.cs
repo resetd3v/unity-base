@@ -7,9 +7,12 @@ using BepInEx.Logging;
 using BepInEx.Unity.Mono;
 using plugin.features.modules.impl;
 using HarmonyLib;
+using plugin.events;
 using plugin.handlers;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.Playables;
+using UnityEngine.SceneManagement;
 
 #endregion
 
@@ -22,33 +25,35 @@ public class Plugin : BaseUnityPlugin
         MODNAME = "strapped",
         AUTHOR = "reset",
         GUID = "wtf." + AUTHOR + "." + MODNAME,
-        VERSION = "1.0.0";
+        VERSION = "2.1.2";
     
     public void Awake()
     {
-        Logger.LogMessage("Plugin Init");
-        
-        Utils.Log = Logger;
-        Strapped.Log = Logger;
+        plugin.Logger.Info("Plugin Init");
+
         Strapped.pluginGO = gameObject;
-        
         Strapped.Initialize(this);
     }
+    
+    // public override void Load()
+    // {
+    //     Log.LogMessage("Plugin Init");
+    //     
+    //     Utils.Log = Log;
+    //     Strapped.Log = Log;
+    //     Strapped.pluginGO = gameObject;
+    //     
+    //     Strapped.Initialize(this);
+    // }
 }
 
 public class Strapped : MonoBehaviour
 {
-    public static ManualLogSource Log = null!;
+    public static Harmony Harmony = new(Plugin.GUID);
     public static GameObject pluginGO;
     public static Strapped pluginComp;
 
     public Communication com;
-
-    public static Harmony Harmony = new(Plugin.GUID);
-
-    public bool toggled = true;
-    public bool lastToggle = true;
-    public bool lastDumpToggle = true;
 
     public static void Initialize(Plugin plugin)
     {
@@ -56,19 +61,13 @@ public class Strapped : MonoBehaviour
         pluginComp.hideFlags = HideFlags.HideAndDontSave;
         DontDestroyOnLoad(pluginComp.gameObject);
         pluginGO = pluginComp.gameObject;
-        Log.LogMessage($"Plugin Component Init ${pluginComp}");
+        Logger.Info($"Plugin Component Init ${pluginComp}");
     }
 
-    // before anything is init
     private void Awake()
     {
-        Log.LogMessage("✦ -- MOD LOADED WOW!!!!!!!!!!!!!! -- ✦");
-        //harmony shit
+        Logger.Info("Plugin Init");
         //var harmony = new Harmony(GUID);
-        
-        
-        
-        //pluginComp = this.gameObject.AddComponent<Meow>();
         hideFlags = HideFlags.HideAndDontSave;
         DontDestroyOnLoad(gameObject);
         pluginGO = gameObject;
@@ -78,18 +77,17 @@ public class Strapped : MonoBehaviour
     {
         //com?.Close();
     }
-
-    // called after objects are init
+    
     private void Start()
     {
-        Log.LogMessage("moment meow");
+        Logger.Info("moment meow");
         Harmony.PatchAll();
         
         //com = pluginGO.AddComponent<Communication>();
         //com = new Communication();
         //com.Init(Config.wsUrl);
         
-        // retarded asf
+        // hacky
         /*bool comInit = false;
         int timeout = 5000;
         int elapsed = 0;
@@ -97,47 +95,46 @@ public class Strapped : MonoBehaviour
 
         while (com.ws.State != WebSocketState.Open && elapsed < timeout)
         {
-            if ((timeout - elapsed) % 1000 == 0) Utils.Log.LogInfo($"[comm] waited for {elapsed}ms (remaining: {timeout - elapsed}ms)");
+            if ((timeout - elapsed) % 1000 == 0) Logger.Info($"[comm] waited for {elapsed}ms (remaining: {timeout - elapsed}ms)");
             comInit = com.ws.State == WebSocketState.Open;
             if (comInit) break;
             
             Thread.Sleep(checkInterval);
             elapsed += checkInterval;
         }
-        Utils.Log.LogInfo($"[comm] found comm in {elapsed}ms");
+        Logger.Info($"[comm] found comm in {elapsed}ms");
         
         comInit = com.ws.State == WebSocketState.Open;
         if (!comInit)
         {
-            Utils.Log.LogError($"com failed {com.ws.State}");
+            Logger.Error($"com failed {com.ws.State}");
             if (!Config.debug)
             {
-                Utils.Log.LogError($"quitting! com failed");
+                Logger.Error($"quitting! com failed");
                 this.Destroy();
                 return;
             }
         }*/
         
+        
+        SceneManager.sceneLoaded += (UnityAction<Scene, LoadSceneMode>)Registry.OnSceneLoaded;
         Registry.Init();
-        Registry.OnStart();
         //foreach(Inject module in ModuleManager.modules.Where(module => module.name == "Inject")) DontDestroyOnLoad(module.atmoGO);
     }
 
-    // fire foreach event system (i really should hook certain events for performance to not enum thru gameobjects)
     private void Update()
     {
         UpdateInput();
         Events.Post<Events.OnUpdate>();
-        // Registry.OnUpdate();
     }
 
     private void OnGUI()
     {
-        Registry.OnRender();
+        Events.Post<Events.OnRender>();
     }
 
-    private void UpdateInput()
-    {
+    private void UpdateInput() {
         Registry.OnInput();
+        Events.Post<Events.OnInput>();
     }
 }

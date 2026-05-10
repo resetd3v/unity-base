@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using BepInEx.Unity.Mono;
+using plugin.events;
 using plugin.features.commands;
 using plugin.handlers;
 using UnityEngine;
@@ -25,14 +26,17 @@ public static class Registry
     public static void Init()
     {
         Register();
-        Utils.Log.LogInfo($"registered: {modules.Count} modules | {commands.Count} cmds");
+        Logger.Info($"registered: {modules.Count} modules | {commands.Count} cmds");
     }
     
     private static void Register()
     {
         modules.AddRange(GetType<Module>().Select(type => (Module)Activator.CreateInstance(type)));
-        commands.AddRange(GetType<Command>().Select(type => (Command)Activator.CreateInstance(type)));
-        eventTargets.AddRange(modules.Where(module => module.moduleEnabled).Select(RegisterEvent));
+        // commands.AddRange(GetType<Command>().Select(type => (Command)Activator.CreateInstance(type)));
+        
+        eventTargets.AddRange(modules.Where(module => module.enabled).Select(RegisterEvent));
+        Events.onUpdate += UpdateCache;
+
     }
 
     // notes to remember after smoke break
@@ -42,52 +46,52 @@ public static class Registry
         Assembly thisAssembly = Assembly.GetExecutingAssembly();
         return thisAssembly.GetTypes().Where(type => type.BaseType == typeof(T)).ToArray();
     }
+
+    public static T Get<T>() {
+        return modules.OfType<T>().FirstOrDefault()
+            ?? commands.OfType<T>().FirstOrDefault() 
+            ?? eventTargets.OfType<T>().FirstOrDefault();
+    }
     
     public static Module RegisterEvent(Module target)
     {
         if (eventTargets.Contains(target)) return target;
         
         typeof(Events)
-                .GetEvents().ForEachParallel(eventTarget => eventTarget.GetAddMethod().Invoke(null, [target.OnUpdate]));
+                .GetEvents().ForEachParallel(eventTarget => {
+                    var addMethod = eventTarget.GetAddMethod();
+                    var delegateType = eventTarget.EventHandlerType;
+                    
+                    Logger.Debug($"registering event: {eventTarget.EventHandlerType.Name}");
+                    var handler = Delegate.CreateDelegate(delegateType, target, eventTarget.EventHandlerType.Name);
+                    addMethod.Invoke(null, [handler]);
+                });
         
         eventTargets.Add(target);
         return target;
     }
-    
-    public static Module UnregisterEvent(Module target)
-    {
+
+    public static Module UnregisterEvent(Module target) {
         if (!eventTargets.Contains(target)) return target;
-        
+
         typeof(Events)
-            .GetEvents().ForEachParallel(eventTarget => eventTarget.GetRemoveMethod().Invoke(null, [target.OnUpdate]));
-        
+            .GetEvents().ForEachParallel(eventTarget => {
+                var delMethod = eventTarget.GetRemoveMethod();
+                var delegateType = eventTarget.EventHandlerType;
+
+                Logger.Debug($"de-registering event: {eventTarget.EventHandlerType.Name}");
+                var handler = Delegate.CreateDelegate(delegateType, target, eventTarget.EventHandlerType.Name);
+                delMethod.Invoke(null, [handler]);
+            });
+
         eventTargets.Remove(target);
         return target;
     }
-    
-    
+
     private static void UpdateCache()
     {
         //if (!Cache.selfPlayer) Cache.selfPlayer = Settings.Instance.localPlayer?.gameObject;
         Cache.selfPlayer = Settings.Instance.localPlayer?.gameObject;
-    }
-
-    // fire foreach event system (i really should hook certain events for performance to not enum thru gameobjects)
-    public static void OnStart()
-    {
-        SceneManager.sceneLoaded += (UnityAction<Scene, LoadSceneMode>)OnSceneLoaded;
-        foreach (var module in modules) module.OnStart(); //.Where(module => module.moduleEnabled)
-    }
-
-    public static void OnUpdate()
-    {
-        UpdateCache();
-        foreach (var module in modules.Where(module => module.moduleEnabled)) module.OnUpdate();
-    }
-
-    public static void OnRender()
-    {
-        foreach (var module in modules.Where(module => module.moduleEnabled)) module.OnRender();
     }
 
     public static void OnInput()
@@ -95,11 +99,9 @@ public static class Registry
         foreach (var module in modules.Where(module => module.keycode != KeyCode.None && Input.GetKeyUp(module.keycode))) module.Toggle();
     }
 
-    // retarded ik
-    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    public static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        foreach (var module in modules.Where(module => module.moduleEnabled)) module.SetEnabled(true);
-        foreach (var module in modules.Where(module => module.moduleEnabled)) module.OnSceneChange(scene, mode);
+        foreach (var module in modules.Where(module => module.enabled)) module.SetEnabled(true);
+        Events.Post<Events.OnSceneChange>([scene, mode]);
     }
-
 }

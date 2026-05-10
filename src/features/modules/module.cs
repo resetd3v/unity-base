@@ -1,5 +1,6 @@
 ﻿#region
 
+using plugin.events;
 using static plugin.handlers.Registry;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -15,43 +16,38 @@ public class Module(
     string description,
     KeyCode keycode = KeyCode.None,
     bool enabled = false)
-    : MonoBehaviour {
+    : EventTarget {
+    // : MonoBehaviour {
     
-    public string moduleName { get; } = name;
+    public string name { get; } = name;
     public Category category { get; } = category;
     public string description { get; } = description;
     public KeyCode keycode { get; } = keycode;
-    public bool moduleEnabled = enabled;
+    public bool enabled = enabled;
+    public bool hidden = false;
 
     public Module(string name, Category category, string description, bool enabled) : this(name, category, description, KeyCode.None, enabled) { }
-
-    // runs on client start NOT onenable
-    public virtual void OnStart() {}
-    public virtual void OnEnable() { }
-    public virtual void OnDisable() { }
-    public virtual void OnUpdate() {}
-    public virtual void OnExit() { }
-    public virtual void OnRender() { }
-    public virtual void OnSceneChange(Scene scene, LoadSceneMode mode) {}
+    
+    public virtual void OnEnable() {}
+    public virtual void OnDisable() {}
 
     public void Toggle()
     {
-        SetEnabled(!moduleEnabled);
+        SetEnabled(!enabled);
     }
 
     public void SetEnabled(bool state)
     {
-        moduleEnabled = state;
-        if (moduleEnabled)
+        enabled = state;
+        if (enabled)
         {
-            RegisterEvent(this);
+            // RegisterEvent(this);
             OnEnable();
         }
         else
         {
             OnDisable();
-            UnregisterEvent(this);
+            // UnregisterEvent(this);
         }
     }
-    
 }

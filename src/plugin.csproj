@@ -130,30 +130,36 @@
     <WCFMetadata Include="Connected Services\" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="config.cs" />
+    <Compile Include="Config.cs" />
+    <Compile Include="events\Events.cs" />
+    <Compile Include="events\EventTarget.cs" />
     <Compile Include="features\commands\Command.cs" />
     <Compile Include="features\modules\Category.cs" />
-    <Compile Include="features\modules\impl\combat\aim.cs" />
-    <Compile Include="features\modules\impl\exploit\aidsitems.cs" />
-    <Compile Include="features\modules\impl\exploit\autoready.cs" />
-    <Compile Include="features\modules\impl\exploit\destroy.cs" />
-    <Compile Include="features\modules\impl\exploit\dor.cs" />
-    <Compile Include="features\modules\impl\exploit\godeveryone.cs" />
-    <Compile Include="features\modules\impl\player\respawn.cs" />
-    <Compile Include="features\modules\impl\player\restrictions.cs" />
-    <Compile Include="features\modules\impl\render\esp.cs" />
+    <Compile Include="features\modules\impl\combat\Aim.cs" />
+    <Compile Include="features\modules\impl\dev\NetVarDump.cs" />
+    <Compile Include="features\modules\impl\exploit\Collision.cs" />
+    <Compile Include="features\modules\impl\exploit\ItemSpam.cs" />
+    <Compile Include="features\modules\impl\exploit\AReady.cs" />
+    <Compile Include="features\modules\impl\exploit\Destroy.cs" />
+    <Compile Include="features\modules\impl\exploit\DoorSpam.cs" />
+    <Compile Include="features\modules\impl\exploit\GodAll.cs" />
+    <Compile Include="features\modules\impl\exploit\Test.cs" />
+    <Compile Include="features\modules\impl\player\Respawn.cs" />
+    <Compile Include="features\modules\impl\player\Restrictions.cs" />
+    <Compile Include="features\modules\impl\render\Esp.cs" />
     <Compile Include="features\modules\impl\render\espold.cs" />
-    <Compile Include="features\modules\module.cs" />
-    <Compile Include="handlers\bypi.cs" />
-    <Compile Include="handlers\comm.cs" />
-    <Compile Include="handlers\events.cs" />
+    <Compile Include="features\modules\Module.cs" />
+    <Compile Include="handlers\Bypi.cs" />
+    <Compile Include="handlers\Comm.cs" />
     <Compile Include="handlers\Inject.cs" />
     <Compile Include="handlers\Registry.cs" />
+    <Compile Include="handlers\SkinWidth.cs" />
     <Compile Include="Plugin.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="render\render.cs" />
-    <Compile Include="utils\cache.cs" />
-    <Compile Include="utils\utils.cs" />
+    <Compile Include="render\Render.cs" />
+    <Compile Include="Logger.cs" />
+    <Compile Include="utils\Cache.cs" />
+    <Compile Include="utils\Utils.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

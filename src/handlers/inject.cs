@@ -10,9 +10,9 @@ using MemoryStream = System.IO.MemoryStream;
 namespace plugin.handlers;
 
 public class Inject() : Module("Inject", Category.AUTOSTART, "", true) {
-    private readonly string _debugFilepath = Utils.atmopath + "bruh.bundle";
+    private static readonly string _debugFilepath = Utils.atmopath + "bruh.bundle";
         
-    public GameObject atmoGO;
+    public static GameObject atmoGO;
 
     public override void OnStart()
     {
@@ -22,14 +22,14 @@ public class Inject() : Module("Inject", Category.AUTOSTART, "", true) {
         {
             if (!File.Exists(_debugFilepath))
             {
-                Utils.Log.LogError($"failed to find atmo bundle file -> {_debugFilepath}");
+                Logger.Error($"failed to find atmo bundle file -> {_debugFilepath}");
                 return;
             }
             buf = File.ReadAllBytes(_debugFilepath);
-            Utils.Log.LogInfo($"found atmo bundle file -> {_debugFilepath}");
+            Logger.Info($"found atmo bundle file -> {_debugFilepath}");
             if (!InjectBundle(buf))
             {
-                Utils.Log.LogError($"failed to inject bundle -> {_debugFilepath}");
+                Logger.Error($"failed to inject bundle -> {_debugFilepath}");
             }
             return;
         }
@@ -37,34 +37,34 @@ public class Inject() : Module("Inject", Category.AUTOSTART, "", true) {
         // retrieve from communicaiton instead here
     }
 
-    private bool InjectBundle(byte[] bundleBytes)
+    private static bool InjectBundle(byte[] bundleBytes)
     {
         // read from websocket soon:tm:
         var stream = new MemoryStream(bundleBytes);
         AssetBundle bundle = AssetBundle.LoadFromStream(stream);
         if (!bundle)
         {
-            Utils.Log.LogError($"failed to load atmo bundle -> {_debugFilepath}");
+            Logger.Error($"failed to load atmo bundle -> {_debugFilepath}");
             return false;
         }
 
         //api.PushUnityObject(luaState, bundle);
         stream.Close();
 
-        Utils.Log.LogInfo($"attempting go load -> {bundle.name}");
+        Logger.Info($"attempting go load -> {bundle.name}");
         var atmoBundleGO = bundle.LoadAsset<GameObject>("UI");
         if (!atmoBundleGO)
         {
-            Utils.Log.LogError($"failed to load atmo go -> {bundle.name}");
+            Logger.Error($"failed to load atmo go -> {bundle.name}");
             return false;
         }
 
         //foreach (GameObject go in atmoGO)
         {
-            Utils.Log.LogInfo($"loaded atmo go -> {atmoBundleGO.name}");
-            atmoGO = Instantiate(atmoBundleGO);
-            Utils.Log.LogInfo($"init go success!!!1!!1 :3 {atmoGO.name}");
-            DontDestroyOnLoad(atmoGO);
+            Logger.Info($"loaded atmo go -> {atmoBundleGO.name}");
+            atmoGO = Object.Instantiate(atmoBundleGO);
+            Logger.Info($"init go success!!!1!!1 :3 {atmoGO.name}");
+            Object.DontDestroyOnLoad(atmoGO);
         }
         return true;
     }

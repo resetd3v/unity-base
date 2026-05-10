@@ -3,34 +3,35 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
+using Object = UnityEngine.Object;
 using UnityEngine.SceneManagement;
 using GameObjectExt = FluffyUnderware.DevTools.Extensions.GameObjectExt;
 
 // <rotate=45><size="50"><color=#FF69B4><alpha=#55>meow
 namespace plugin.features.modules.impl.render;
-public class ESP() : Module("Esp", Category.RENDER, "", KeyCode.K, true) {
+public class Esp() : Module("Esp", Category.RENDER, "", KeyCode.K, true) {
     public static Camera fpsCam;
     
     // private PlayerValues self;
-    private GameObject ui;
-    private GameObject minimal;
+    // private GameObject ui;
+    // private GameObject minimal;
 
     public override void OnStart()
     {
         // GameObject minimal = GameObject.Find("---MINIMAL UI---");
-        if (!ui) ui = GameObject.FindGameObjectWithTag("PauseManager");
-        if (!minimal) minimal = ui.transform.Find("---MINIMAL UI---")?.gameObject;
+        // if (!ui) ui = GameObject.FindGameObjectWithTag("PauseManager");
+        // if (!minimal) minimal = ui.transform.Find("---MINIMAL UI---")?.gameObject;
     }
 
     // public override void OnSceneChange(Scene scene, LoadSceneMode mode) => fpsCam = GetCamera();
 
     public override void OnRender()
     {
-        if (!minimal.activeSelf)
-        {
-            Utils.Log.LogMessage("reinit minimal");
-            minimal.SetActive(true);
-        }
+        // if (!minimal.activeSelf)
+        // {
+        //     Utils.Log.LogMessage("reinit minimal");
+        //     minimal.SetActive(true);
+        // }
         //
         // List<PlayerValues> player2s = GetPlayers();
         // List<ItemBehaviour> item2s = GetItems();
@@ -40,7 +41,6 @@ public class ESP() : Module("Esp", Category.RENDER, "", KeyCode.K, true) {
         fpsCam = GetCamera();
         Camera camera = fpsCam; //GetCamera();
         if (!camera || !ClientInstance.Instance || !Cache.selfPlayer) return;
-        
         
         #region players
         // List<PlayerValues> players = GetPlayers();
@@ -133,9 +133,9 @@ public class ESP() : Module("Esp", Category.RENDER, "", KeyCode.K, true) {
     }
 
     // private List<PlayerManager> GetPlayers() => new List<PlayerManager>(FindObjectsOfType<PlayerManager>()).Where(player => player.player != null).ToList();
-    private List<GameObject> GetPlayers() => new List<GameObject>(GameObject.FindGameObjectsWithTag("Player"));                           //new List<PlayerValues>(FindObjectsOfType<PlayerValues>()).Where(player => player && player.playerClient).ToList();
-    private List<ItemSpawner> GetSpawners() => new List<ItemSpawner>(FindObjectsOfType<ItemSpawner>()).Where(spawner => spawner.itemToSpawn).ToList();
-    private List<ItemBehaviour> GetItems() => new List<ItemBehaviour>(FindObjectsOfType<ItemBehaviour>()).Where(item => item.canTake).ToList();
+    private List<GameObject> GetPlayers() => [..GameObject.FindGameObjectsWithTag("Player")];                           //new List<PlayerValues>(FindObjectsOfType<PlayerValues>()).Where(player => player && player.playerClient).ToList();
+    private List<ItemSpawner> GetSpawners() => new List<ItemSpawner>(Object.FindObjectsOfType<ItemSpawner>()).Where(spawner => spawner.itemToSpawn).ToList();
+    private List<ItemBehaviour> GetItems() => new List<ItemBehaviour>(Object.FindObjectsOfType<ItemBehaviour>()).Where(item => item.canTake).ToList();
 
     private Camera GetCamera() => Settings.Instance?.localPlayer?.playerCamera;
 

@@ -44,18 +44,18 @@ public class APacket
 
         try
         {
-            Utils.Log.LogDebug($"{jsonString}");
+            Logger.Debug($"{jsonString}");
             //return JsonUtility.FromJson<APacket>(jsonString);
             return JsonConvert.DeserializeObject<APacket>(jsonString);
         }
         catch (JsonException e)
         {
-            Utils.Log.LogError($"{jsonString}: {e}");
+            Logger.Error($"{jsonString}: {e}");
             return null;
         }
         catch (Exception e)
         {
-            Utils.Log.LogError(e);
+            Logger.Error(e);
             return null;
         }
     }
@@ -82,7 +82,7 @@ public class Communication // : MonoBehaviour
         try
         {
             await ws.ConnectAsync(new Uri(uri), CancellationToken.None);
-            Utils.Log.LogInfo("[comm] connected to ws");
+            Logger.Info("[comm] connected to ws");
             await Recieve();
 
             //var bytes = Encoding.UTF8.GetBytes("test :3");
@@ -90,7 +90,7 @@ public class Communication // : MonoBehaviour
         }
         catch (Exception e)
         {
-            Utils.Log.LogError($"[comm] ws con error: {e.Message}");
+            Logger.Error($"[comm] ws con error: {e.Message}");
         }
     }
 
@@ -104,12 +104,12 @@ public class Communication // : MonoBehaviour
             if (result.MessageType == WebSocketMessageType.Text || result.MessageType == WebSocketMessageType.Binary)
             {
                 string message = Encoding.UTF8.GetString(buf, 0, result.Count);
-                Utils.Log.LogDebug($"[comm] msg recieved -> {message}");
+                Logger.Debug($"[comm] msg recieved -> {message}");
                 //APacket packet = APacket.FromJson("{\"op\":\"0\",\"data\":\"MEOW\"}");//"{\"op\":0,\"data\":\"MEOW\"}");//message);
                 //APacket packet = JsonConvert.DeserializeObject<APacket>(message);
                 APacket packet = APacket.Construct(message);
                 if (packet == null) continue;
-                Utils.Log.LogInfo($"[comm] packet received ({packet.op}): Data: {packet.data}");
+                Logger.Info($"[comm] packet received ({packet.op}): Data: {packet.data}");
                 
                 Perform(packet);
             }
@@ -128,7 +128,7 @@ public class Communication // : MonoBehaviour
         var bytes = Encoding.UTF8.GetBytes(json);
         
         await ws.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, CancellationToken.None);
-        Utils.Log.LogInfo($"[comm] sent packet ({op}): Data: {data}");
+        Logger.Info($"[comm] sent packet ({op}): Data: {data}");
     }
 
     private void Perform(APacket packet)
@@ -136,17 +136,17 @@ public class Communication // : MonoBehaviour
         switch (packet.op)
         {
             case 0:
-                Utils.Log.LogInfo("[comm] performing init resp: " + packet.data);
+                Logger.Info("[comm] performing init resp: " + packet.data);
                 break;
             case 1:
                 break;
             case 2:
-                Utils.Log.LogInfo("[comm] performing script exec: " + packet.data);
+                Logger.Info("[comm] performing script exec: " + packet.data);
                 //Luaexec.LoadScript((string)packet.data);
                 break;
             
             default:
-                Utils.Log.LogWarning("[comm] unknown op");
+                Logger.Warn("[comm] unknown op");
                 break;
         }
     }
@@ -161,7 +161,7 @@ public class Communication // : MonoBehaviour
         if (ws != null)
         {
             await ws.CloseAsync(WebSocketCloseStatus.NormalClosure, "Closing", CancellationToken.None);
-            Utils.Log.LogInfo("[comm] ws connection destroyed");
+            Logger.Info("[comm] ws connection destroyed");
         }
     }
 }

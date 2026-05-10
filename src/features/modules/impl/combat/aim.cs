@@ -1,4 +1,3 @@
-// pasted cuz how do aimbot in unity
 
 using System;
 using System.Collections.Generic;
@@ -174,8 +173,8 @@ public class Aim() : Module("Aimbot", Category.COMBAT, "", KeyCode.K, true) {
         //return Physics.Raycast(startPos, targetPos, 9999f);
     }
     
-    private List<GameObject> GetPlayers() => new List<GameObject>(GameObject.FindGameObjectsWithTag("Player"));
-    private Camera GetCamera() => Settings.Instance.localPlayer?.playerCamera;
+    private static List<GameObject> GetPlayers() => [..GameObject.FindGameObjectsWithTag("Player")];
+    private static Camera GetCamera() => Settings.Instance.localPlayer?.playerCamera;
     
     // private Camera GetCamera() => FirstPersonController.instance?.playerCamera;
     // private List<PlayerValues> GetPlayers() => new List<PlayerValues>(FindObjectsOfType<PlayerValues>()).Where(player => player && player.playerClient).ToList();

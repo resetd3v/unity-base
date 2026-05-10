@@ -8,13 +8,13 @@ using HarmonyLib;
 using plugin.features.modules;
 using Steamworks;
 using UnityEngine;
-using Module = plugin.features.modules.Module;
 using UnityEngine.SceneManagement;
+using Module = plugin.features.modules.Module;
 
 namespace plugin.handlers;
 public class Bypi() : Module("Bypi", Category.AUTOSTART, "", true) {
     #region
-    public static GameObject maow = new GameObject("bruh");
+    public static GameObject maow = new("bruh");
     #endregion
     
     // public override void OnSceneChange(Scene scene, LoadSceneMode mode) => SceneMotor.Instance?.testMap = true;
@@ -68,9 +68,8 @@ public class Bypi() : Module("Bypi", Category.AUTOSTART, "", true) {
     {
         public static void Postfix(ref List<Assembly> __result)
         {
-            __result = new List<Assembly>();
-            Utils.Log.LogInfo($"bypi: {__result.Count}");
-            //eturn true;
+            __result = [];
+            Logger.Info($"bypi: {__result.Count}");
         }
     }
     
@@ -79,7 +78,7 @@ public class Bypi() : Module("Bypi", Category.AUTOSTART, "", true) {
     {
         static void Postfix(ref bool __result, NetworkConnection connection)
         {
-            if (!__result) Utils.Log.LogInfo($"nice: {__result} | {connection.GetAddress()}");   
+            if (!__result) Logger.Info($"nice: {__result} | {connection.GetAddress()}");   
         }
     }
     
@@ -118,7 +117,7 @@ public class Bypi() : Module("Bypi", Category.AUTOSTART, "", true) {
     //{
     //    public static bool Prefix(AirshipSimulationManager __instance, int baseTick)
     //    {
-    //        Utils.Log.LogInfo($"bypi: {baseTick}");
+    //        Logger.Info($"bypi: {baseTick}");
     //        return false;
     //    }
     //}
@@ -128,7 +127,7 @@ public class Bypi() : Module("Bypi", Category.AUTOSTART, "", true) {
     //{
     //    public static bool Prefix(AirshipNetworkedObject __instance, int clientId, int tick, double time, double latency, double bufferTime)
     //    {
-    //        Utils.Log.LogInfo($"bypi2: {latency}");
+    //        Logger.Info($"bypi2: {latency}");
     //        latency = 100d;
     //        return false;
     //    }
@@ -139,7 +138,7 @@ public class Bypi() : Module("Bypi", Category.AUTOSTART, "", true) {
     //{
     //    public static bool Prefix(AirshipSimulationManager __instance, PerformResimulationCallback callback)
     //    {
-    //        Utils.Log.LogInfo($"bypi2: {callback}");
+    //        Logger.Info($"bypi2: {callback}");
     //        return false;
     //    }
     //}
@@ -149,7 +148,7 @@ public class Bypi() : Module("Bypi", Category.AUTOSTART, "", true) {
     //{
     //    public static void Prefix(AirshipSimulationManager __instance, int baseTick)
     //    {
-    //        Utils.Log.LogInfo($"bypi3: {baseTick}");
+    //        Logger.Info($"bypi3: {baseTick}");
     //        return;
     //    }
     //}
