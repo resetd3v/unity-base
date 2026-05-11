@@ -66,7 +66,7 @@ public class Strapped : MonoBehaviour
 
     private void Awake()
     {
-        Logger.Info("Plugin Init");
+        Logger.Info($"{Plugin.GUID} Init");
         //var harmony = new Harmony(GUID);
         hideFlags = HideFlags.HideAndDontSave;
         DontDestroyOnLoad(gameObject);
@@ -80,7 +80,7 @@ public class Strapped : MonoBehaviour
     
     private void Start()
     {
-        Logger.Info("moment meow");
+        Logger.Info($"{Plugin.GUID} loaded");
         Harmony.PatchAll();
         
         //com = pluginGO.AddComponent<Communication>();

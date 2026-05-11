@@ -69,20 +69,29 @@
     <Reference Include="com.rlabrecque.steamworks.net">
       <HintPath>..\libs\com.rlabrecque.steamworks.net.dll</HintPath>
     </Reference>
-    <Reference Include="ComputerysModdingUtilities">
-      <HintPath>..\libs\ComputerysModdingUtilities.dll</HintPath>
+    <Reference Include="Mirror">
+      <HintPath>..\..\..\..\..\..\Program Files (x86)\Steam\steamapps\common\Gamble With Your Friends\Gamble With Your Friends_Data\Managed\Mirror.dll</HintPath>
     </Reference>
-    <Reference Include="FishNet.Demos">
-      <HintPath>..\libs\FishNet.Demos.dll</HintPath>
+    <Reference Include="Mirror.Authenticators">
+      <HintPath>..\..\..\..\..\..\Program Files (x86)\Steam\steamapps\common\Gamble With Your Friends\Gamble With Your Friends_Data\Managed\Mirror.Authenticators.dll</HintPath>
     </Reference>
-    <Reference Include="FishNet.Runtime">
-      <HintPath>..\libs\FishNet.Runtime.dll</HintPath>
+    <Reference Include="Mirror.BouncyCastle.Cryptography">
+      <HintPath>..\..\..\..\..\..\Program Files (x86)\Steam\steamapps\common\Gamble With Your Friends\Gamble With Your Friends_Data\Managed\Mirror.BouncyCastle.Cryptography.dll</HintPath>
     </Reference>
-    <Reference Include="Heathen.Steamworks">
-      <HintPath>..\libs\Heathen.Steamworks.dll</HintPath>
+    <Reference Include="Mirror.Components">
+      <HintPath>..\..\..\..\..\..\Program Files (x86)\Steam\steamapps\common\Gamble With Your Friends\Gamble With Your Friends_Data\Managed\Mirror.Components.dll</HintPath>
+    </Reference>
+    <Reference Include="Mirror.Transports">
+      <HintPath>..\..\..\..\..\..\Program Files (x86)\Steam\steamapps\common\Gamble With Your Friends\Gamble With Your Friends_Data\Managed\Mirror.Transports.dll</HintPath>
     </Reference>
     <Reference Include="Newtonsoft.Json">
       <HintPath>..\libs\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="StompyRobot.SRDebugger">
+      <HintPath>..\..\..\..\..\..\Program Files (x86)\Steam\steamapps\common\Gamble With Your Friends\Gamble With Your Friends_Data\Managed\StompyRobot.SRDebugger.dll</HintPath>
+    </Reference>
+    <Reference Include="StompyRobot.SRF">
+      <HintPath>..\..\..\..\..\..\Program Files (x86)\Steam\steamapps\common\Gamble With Your Friends\Gamble With Your Friends_Data\Managed\StompyRobot.SRF.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Net" />
@@ -136,16 +145,13 @@
     <Compile Include="features\commands\Command.cs" />
     <Compile Include="features\modules\Category.cs" />
     <Compile Include="features\modules\impl\combat\Aim.cs" />
-    <Compile Include="features\modules\impl\dev\NetVarDump.cs" />
-    <Compile Include="features\modules\impl\exploit\Collision.cs" />
+    <Compile Include="features\modules\impl\combat\Items.cs" />
+    <Compile Include="features\modules\impl\dev\DevTools.cs" />
     <Compile Include="features\modules\impl\exploit\ItemSpam.cs" />
-    <Compile Include="features\modules\impl\exploit\AReady.cs" />
-    <Compile Include="features\modules\impl\exploit\Destroy.cs" />
-    <Compile Include="features\modules\impl\exploit\DoorSpam.cs" />
-    <Compile Include="features\modules\impl\exploit\GodAll.cs" />
+    <Compile Include="features\modules\impl\exploit\LobbyJoin.cs" />
     <Compile Include="features\modules\impl\exploit\Test.cs" />
-    <Compile Include="features\modules\impl\player\Respawn.cs" />
-    <Compile Include="features\modules\impl\player\Restrictions.cs" />
+    <Compile Include="features\modules\impl\player\Gamble.cs" />
+    <Compile Include="features\modules\impl\player\Rainbow.cs" />
     <Compile Include="features\modules\impl\render\Esp.cs" />
     <Compile Include="features\modules\impl\render\espold.cs" />
     <Compile Include="features\modules\Module.cs" />
@@ -153,7 +159,6 @@
     <Compile Include="handlers\Comm.cs" />
     <Compile Include="handlers\Inject.cs" />
     <Compile Include="handlers\Registry.cs" />
-    <Compile Include="handlers\SkinWidth.cs" />
     <Compile Include="Plugin.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="render\Render.cs" />

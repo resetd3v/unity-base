@@ -1,101 +1,42 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
 using UnityEngine;
-using Object = UnityEngine.Object;
 using UnityEngine.SceneManagement;
-using GameObjectExt = FluffyUnderware.DevTools.Extensions.GameObjectExt;
 
 // <rotate=45><size="50"><color=#FF69B4><alpha=#55>meow
 namespace plugin.features.modules.impl.render;
 public class Esp() : Module("Esp", Category.RENDER, "", KeyCode.K, true) {
-    public static Camera fpsCam;
-    
-    // private PlayerValues self;
-    // private GameObject ui;
-    // private GameObject minimal;
-
-    public override void OnStart()
-    {
-        // GameObject minimal = GameObject.Find("---MINIMAL UI---");
-        // if (!ui) ui = GameObject.FindGameObjectWithTag("PauseManager");
-        // if (!minimal) minimal = ui.transform.Find("---MINIMAL UI---")?.gameObject;
-    }
-
-    // public override void OnSceneChange(Scene scene, LoadSceneMode mode) => fpsCam = GetCamera();
+    public static Camera camera;
 
     public override void OnRender()
     {
-        // if (!minimal.activeSelf)
-        // {
-        //     Utils.Log.LogMessage("reinit minimal");
-        //     minimal.SetActive(true);
-        // }
-        //
-        // List<PlayerValues> player2s = GetPlayers();
-        // List<ItemBehaviour> item2s = GetItems();
-        //
-        // return;
-        
-        fpsCam = GetCamera();
-        Camera camera = fpsCam; //GetCamera();
-        if (!camera || !ClientInstance.Instance || !Cache.selfPlayer) return;
+        camera = GetCamera();
+        if (!camera || !Cache.selfPlayer) return;
         
         #region players
         // List<PlayerValues> players = GetPlayers();
-        List<GameObject> players = GetPlayers();
+        List<PlayerController> players = GetPlayers();
         players.ForEach((playerGo) =>
         {
-            PlayerHealth playerHealth = playerGo.GetComponent<PlayerHealth>();
+            PlayerProfile pp = playerGo.GetComponent<PlayerProfile>();
+            if (playerGo.gameObject == Cache.selfPlayer) return;
             
-            PlayerValues player = playerHealth?.playerValues;
-            // self check
-            // if (player.playerClient == ClientInstance.Instance) return;
-            if (!player || playerGo == Cache.selfPlayer) return;
-            
-            float health = Mathf.Ceil(playerHealth.health / 4f * 100f);
-            // dead
-            if (playerHealth.isKilled || playerHealth.health <= 0) return;
-        
-            // local only
-            // long ping = playerHealth.PingDisplay.ping;
-            // int count Mathf.Round(playerHealth.count);
-            
-            Vector3 head = player.transform.position;
-            FieldInfo fi2 = playerHealth.controller.GetType().GetField("animator",
-                BindingFlags.NonPublic | BindingFlags.Instance);
-            if (fi2 != null)
-            {
-                head = ((Animator) fi2.GetValue(playerHealth.controller)).GetBoneTransform(HumanBodyBones.Head).position;
-            }
-            // Vector3 head = player.transform.position;
-            // FieldInfo fi2 = player.GetType().GetField("head", 
-            //      BindingFlags.NonPublic | BindingFlags.Instance);
-            //  if (fi2 != null)
-            //  {
-            //      head = ((Transform) fi2.GetValue(player)).position;
-            //  }
-             
-            Vector3 headPos = camera.WorldToScreenPoint(head);   //player.player.transform.position);
+            Vector3 head = playerGo.gameObject.transform.position;
+            Vector3 headPos = camera.WorldToScreenPoint(head);
             headPos.y = Screen.height - headPos.y;
-            // draw line on or off screen
-            // dont needd to draw if aim is drawing it
-            // Vector3 offscreen = (headPos.z > 0) ? headPos : camera.WorldToScreenPoint(-head);
             if (headPos.z <= 0) return;
-            if (playerGo != Cache.aimTarg) Render.DrawLine(new Vector2(Screen.width/2, Screen.height/2), headPos, Color.green, 1f);
-        
-            // playerHealth.syncVar___health.GetValue(true)
-            // idk how else better to center :/
-            string txt = $"{player.playerClient.PlayerName} | {health}"; //\nd: {Math.Round(Vector3.Distance(Cache.selfPlayer.transform.position, head))}";
-            string txt2 = Math.Round(Vector3.Distance(Cache.selfPlayer.transform.position, head)).ToString();
+            if (playerGo.gameObject != Cache.aimTarg)
+                Render.DrawLine(new Vector2(Screen.width/2, Screen.height/2), headPos, Color.green, 1f);
+
+            string txt = $"{pp.playerName}";
+            // string txt2 = Math.Round(Vector3.Distance(Cache.selfPlayer.transform.position, head)).ToString();
             
             // midpoint
-            Vector3 pos = camera.WorldToScreenPoint(Vector3.Lerp(head, player.transform.position, 0.5f));
+            Vector3 pos = camera.WorldToScreenPoint(Vector3.Lerp(head, playerGo.transform.position, 0.5f));
             pos.y = Screen.height - pos.y;
             Render.DrawString(pos, txt);
             pos.y += 15;
-            Render.DrawString(pos, txt2);
+            // Render.DrawString(pos, txt2);
         });
         #endregion
         
@@ -132,22 +73,10 @@ public class Esp() : Module("Esp", Category.RENDER, "", KeyCode.K, true) {
         #endregion
     }
 
-    // private List<PlayerManager> GetPlayers() => new List<PlayerManager>(FindObjectsOfType<PlayerManager>()).Where(player => player.player != null).ToList();
-    private List<GameObject> GetPlayers() => [..GameObject.FindGameObjectsWithTag("Player")];                           //new List<PlayerValues>(FindObjectsOfType<PlayerValues>()).Where(player => player && player.playerClient).ToList();
-    private List<ItemSpawner> GetSpawners() => new List<ItemSpawner>(Object.FindObjectsOfType<ItemSpawner>()).Where(spawner => spawner.itemToSpawn).ToList();
-    private List<ItemBehaviour> GetItems() => new List<ItemBehaviour>(Object.FindObjectsOfType<ItemBehaviour>()).Where(item => item.canTake).ToList();
+    public override void OnSceneChange(Scene scene, LoadSceneMode mode) {
+        camera = GetCamera();
+    }
 
-    private Camera GetCamera() => Settings.Instance?.localPlayer?.playerCamera;
-
-    // private Camera GetCamera() =>
-    //     (new List<FirstPersonController>(FindObjectsOfType<FirstPersonController>())
-    //         .Where(player => player && player.IsClient && player.IsOwner).ToArray())
-    //     .playerCamera;  //FirstPersonController.instance?.playerCamera;
-    // private Camera GetCamera()
-    // {
-    //     FirstPersonController[] fpsCams = new List<FirstPersonController>(FindObjectsOfType<FirstPersonController>())
-    //         .Where(player => player && player.IsClient && player.IsOwner).ToArray();
-    //     return (fpsCams.Length != 0) ? fpsCams.First().playerCamera : null;
-    // }
-
+    private static List<PlayerController> GetPlayers() => [..GameObject.FindObjectsByType<PlayerController>(FindObjectsSortMode.None)];
+    private static Camera GetCamera() => Camera.main;
 }

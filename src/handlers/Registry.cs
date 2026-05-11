@@ -91,12 +91,14 @@ public static class Registry
     private static void UpdateCache()
     {
         //if (!Cache.selfPlayer) Cache.selfPlayer = Settings.Instance.localPlayer?.gameObject;
-        Cache.selfPlayer = Settings.Instance.localPlayer?.gameObject;
+        Cache.selfPlayer = GameObject.FindObjectsByType<PlayerController>(FindObjectsSortMode.None).FirstOrDefault(p => p.isLocalPlayer)?.gameObject;
+        if (Cache.minesweepers == null && Cache.minesweepers?.Length == 0)
+            Cache.minesweepers = GameObject.FindObjectsOfType<Minesweeper>();
     }
 
     public static void OnInput()
     {
-        foreach (var module in modules.Where(module => module.keycode != KeyCode.None && Input.GetKeyUp(module.keycode))) module.Toggle();
+        // foreach (var module in modules.Where(module => module.keycode != KeyCode.None && Input.GetKeyUp(module.keycode))) module.Toggle();
     }
 
     public static void OnSceneLoaded(Scene scene, LoadSceneMode mode)

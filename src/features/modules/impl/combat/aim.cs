@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,6 +6,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using static UnityEngine.GraphicsBuffer;
 
 namespace plugin.features.modules.impl.combat;
@@ -39,41 +39,15 @@ public class Aim() : Module("Aimbot", Category.COMBAT, "", KeyCode.K, true) {
     
     public override void OnUpdate()
     {
-        camera = GetCamera();
         if (!camera || !Cache.selfPlayer) return;
-        List<GameObject> players = GetPlayers();
+        List<PlayerController> players = GetPlayers();
         
-        float curDist = 9999999f;
-        // GameObject aimTarget = null;
-        // Vector2 aimTargetV = Vector2.zero;
+        float curDist = float.MaxValue;
         Cache.aimTarg = null;
         aimTargetV = Vector2.zero;
-        foreach (GameObject player in players)
+        foreach (PlayerController player in players)
         {
-            PlayerHealth playerHealth = player.gameObject.GetComponent<PlayerHealth>();
-            // dead
-            if (!playerHealth || playerHealth.isKilled || playerHealth.health <= 0) continue;
-
-            PlayerValues pv = playerHealth.playerValues; //player.GetComponent<PlayerValues>();
-            if (!pv) continue;
-            if (TeamCheck(Cache.selfPlayer.GetComponent<PlayerValues>(), pv)) continue;
-            
-            FirstPersonController fps =  player.GetComponent<FirstPersonController>();
-
-            // Vector3 head = pv.transform.position;
-            // FieldInfo fi2 = pv.GetType().GetField("head",
-            //     BindingFlags.NonPublic | BindingFlags.Instance);
-            // if (fi2 != null)
-            // {
-            //     head = ((Transform) fi2.GetValue(pv)).position;
-            // }
-            Vector3 head = pv.transform.position;
-            FieldInfo fi2 = playerHealth.controller.GetType().GetField("animator",
-                BindingFlags.NonPublic | BindingFlags.Instance);
-            if (fi2 != null)
-            {
-                head = ((Animator) fi2.GetValue(playerHealth.controller)).GetBoneTransform(HumanBodyBones.Head).position;
-            }
+            Vector3 head = player.gameObject.transform.position;
 
             head.y -= headOffset;
             Vector3 screenPos = camera.WorldToScreenPoint(head);
@@ -87,7 +61,7 @@ public class Aim() : Module("Aimbot", Category.COMBAT, "", KeyCode.K, true) {
         
             curDist = fovDist;
             //aimTarget = player; //new Vector2(screenPos.x, screenPos.y);
-            Cache.aimTarg = player;
+            Cache.aimTarg = player.gameObject;
             aimTargetV = new Vector2(screenPos.x, screenPos.y);
         }
         
@@ -100,7 +74,7 @@ public class Aim() : Module("Aimbot", Category.COMBAT, "", KeyCode.K, true) {
             distX /= baseSmoothing;
             distY /= baseSmoothing;
         
-            if (Input.GetKey(KeyCode.Mouse4)) mouse_event(0x0001, (int)distX, (int)distY, 0, 0);
+            // if (Input.GetKey(KeyCode.Mouse4)) mouse_event(0x0001, (int)distX, (int)distY, 0, 0);
             ///if (Input.GetKey(KeyCode.Mouse4)) Rotate(aimTarget);
         }
         
@@ -115,24 +89,22 @@ public class Aim() : Module("Aimbot", Category.COMBAT, "", KeyCode.K, true) {
 
     private void DrawTarg()
     {
-        PlayerHealth playerHealth = Cache.aimTarg.GetComponent<PlayerHealth>();
+        GameObject targ = Cache.aimTarg;
         
-        Vector3 head = playerHealth.transform.position;
-        FieldInfo fi2 = playerHealth.controller.GetType().GetField("animator",
-            BindingFlags.NonPublic | BindingFlags.Instance);
-        if (fi2 != null)
-        {
-            head = ((Animator) fi2.GetValue(playerHealth.controller)).GetBoneTransform(HumanBodyBones.Head).position;
-        }
+        Vector3 head = targ.transform.position;
         
         head.y -= headOffset;
         Vector3 pos = camera.WorldToScreenPoint(head);
         pos.y = Screen.height - pos.y;
         if (pos.z <= 0) return;
-        
-        Render.DrawString(new Vector2(Screen.width/2  + 25, Screen.height/2  + 10), playerHealth.playerValues.playerClient.PlayerName);
-        Render.DrawString(new Vector2(Screen.width/2  + 25, Screen.height/2  + 25), Mathf.Ceil(playerHealth.health / 4f * 100f).ToString());
-        Render.DrawLine(new Vector2(Screen.width/2, Screen.height/2), pos, (Input.GetKey(KeyCode.Mouse4)) ? Color.red : Color.magenta, 1f);
+
+        PlayerProfile pp = targ.GetComponent<PlayerProfile>();
+        Render.DrawString(new Vector2(Screen.width/2  + 25, Screen.height/2  + 10), pp?.playerName ?? "");
+        // Render.DrawLine(new Vector2(Screen.width/2, Screen.height/2), pos, (Input.GetKey(KeyCode.Mouse4)) ? Color.red : Color.magenta, 1f);
+    }
+
+    public override void OnSceneChange(Scene scene, LoadSceneMode mode) {
+        camera = GetCamera();
     }
 
 
@@ -151,13 +123,6 @@ public class Aim() : Module("Aimbot", Category.COMBAT, "", KeyCode.K, true) {
     //     //camera.transform.rotation = Quaternion.Slerp(camera.transform.rotation, targetRotation, Time.deltaTime * smoothing);
     // }
 
-    private bool TeamCheck(PlayerValues self, PlayerValues target)
-    {
-        int teamId = ScoreManager.Instance.GetTeamId(target.playerClient.PlayerId);
-        int teamId2 = ScoreManager.Instance.GetTeamId(self.playerClient.PlayerId);
-        return teamId == teamId2;
-    }
-
     // fuck this shit
     // raycastHit2.transform.root.TryGetComponent<PlayerHealth>(out this.enemyHealth) dmg indicators
     private bool VisibleCheck(Vector3 startPos, Vector3 targetPos)
@@ -173,9 +138,6 @@ public class Aim() : Module("Aimbot", Category.COMBAT, "", KeyCode.K, true) {
         //return Physics.Raycast(startPos, targetPos, 9999f);
     }
     
-    private static List<GameObject> GetPlayers() => [..GameObject.FindGameObjectsWithTag("Player")];
-    private static Camera GetCamera() => Settings.Instance.localPlayer?.playerCamera;
-    
-    // private Camera GetCamera() => FirstPersonController.instance?.playerCamera;
-    // private List<PlayerValues> GetPlayers() => new List<PlayerValues>(FindObjectsOfType<PlayerValues>()).Where(player => player && player.playerClient).ToList();
+    private static List<PlayerController> GetPlayers() => [..GameObject.FindObjectsByType<PlayerController>(FindObjectsSortMode.None)];
+    private static Camera GetCamera() => Camera.main;
 }
